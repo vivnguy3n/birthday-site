@@ -1,0 +1,358 @@
+:root {
+  --bg-color: #ffffff;
+  --envelope-color:  #e6f0ff;
+  --flap-color: #cfe0ff;
+  --letter-color: #ffffff;
+  --text-color: #1f2d3d;
+
+  --sticker-size: 45px;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: var(--bg-color);
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center;
+
+  background: #ffffff;
+  font-family: Georgia, serif;
+}
+
+.container {
+  perspective: 1200px;
+}
+
+/* MAIN ENVELOPE WRAPPER */
+.envelope {
+  width: 600px;
+  height: 320px;
+  position: relative;
+}
+
+/* BACK LAYER */
+.envelope-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: var(--envelope-color);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  border: 2px solid #e0e0e0;
+  border-radius: 14px;
+  z-index: 1;
+}
+
+/* LETTER (INSIDE) */
+.letter {
+  position: absolute;
+  width: 80%;
+  height: 180px;
+  left: 10%;
+  bottom: 0;
+
+  background: var(--letter-color);
+  padding: 20px;
+
+  border-radius: 12px;
+
+  /* soft paper shadow */
+  box-shadow: 
+    0 10px 25px rgba(0,0,0,0.12),
+    0 2px 5px rgba(0,0,0,0.08);
+
+  z-index: 2;
+
+  /* start hidden inside envelope */
+  transform: translateY(40px);
+  opacity: 0;
+
+  transition: transform 1s ease, opacity 1s ease;
+
+  /* subtle paper texture */
+  background-image: radial-gradient(rgba(0,0,0,0.02) 1px, transparent 1px);
+  background-size: 4px 4px;
+
+  overflow: hidden; /* important for texture overlay */
+}
+
+.letter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(0,0,0,0.03),
+    transparent
+  );
+
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/*messages*/
+#message {
+  font-size: 12px;
+  color: var(--text-color)
+}
+
+/*sticker*/ 
+.sticker {
+  position: absolute;
+  width: var(--sticker-size);
+  height: var(--sticker-size);
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+
+  transition: transform 0.8s ease;
+}
+/*open with sticker*/
+.envelope.open .sticker {
+  transform: translateX(-50%) translateY(-40px) rotate(-10deg);
+}
+
+/*sticker flap*/
+.flap {
+  z-index: 4;
+  background: linear-gradient(
+    to bottom,
+    var(--flap-color),
+    rgba(0,0,0,0.05)
+  );
+}
+
+.envelope.open .sticker {
+  z-index: 2;
+}
+
+/*inner fold lines*/
+.envelope-front::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+
+  border-top: 1px solid rgba(0,0,0,0.05);
+  border-left: 1px solid rgba(0,0,0,0.05);
+
+  clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+}
+
+/* FRONT POCKET */
+.envelope-front {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: var(--envelope-color);
+
+  clip-path: polygon(0 100%, 50% 50%, 100% 100%, 100% 100%, 0 100%);
+
+  z-index: 3;
+}
+
+/* FLAP (TOP) */
+.flap {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: var(--flap-color);
+
+  clip-path: polygon(0 0, 50% 50%, 100% 0);
+
+  transform-origin: top;
+  transition: transform 0.8s ease;
+
+  z-index: 4;
+}
+
+/* OPEN STATE */
+.envelope.open .flap {
+  transform: rotateX(180deg);
+  z-index: 1; /* 👈 MOVE FLAP BEHIND EVERYTHING */
+}
+
+.envelope.open .letter {
+  transform: translateY(-80px);
+  opacity: 1;
+  z-index: 5; /* 👈 BRING LETTER TO FRONT */
+}
+
+/* BACKGROUND COLLAGE */
+.photo-collage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  z-index: 0; /* behind everything */
+  overflow: hidden;
+}
+
+/* individual photos */
+.photo {
+  position: absolute;
+  width: 160px;
+  border-radius: 12px;
+  object-fit: cover;
+
+  opacity: 1;
+  filter: blur(0.3px) brightness(0.9);
+
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* TOP ROW */
+.photo:nth-child(1) {
+  top: 2%;
+  left: 10%;
+  transform: rotate(-8deg);
+}
+
+.photo:nth-child(5) {
+  top: 2%;
+  left: 40%;
+  transform: rotate(6deg);
+}
+
+.photo:nth-child(3) {
+  top: 2%;
+  right: 10%;
+  transform: rotate(10deg);
+}
+
+/* UPPER MIDDLE ROW */
+.photo:nth-child(4) {
+  top: 22%;
+  left: 5%;
+  transform: rotate(7deg);
+}
+/*
+.photo:nth-child(2) {
+  top: 22%;
+  left: 40%;
+  transform: rotate(-6deg);
+}
+  */
+
+.photo:nth-child(6) {
+  top: 22%;
+  right: 5%;
+  transform: rotate(9deg);
+}
+/* LOWER mIDDLE ROW */
+.photo:nth-child(7) {
+  bottom: 22%;
+  left: 5%;
+  transform: rotate(-7deg);
+}
+
+.photo:nth-child(8) {
+  bottom: 22%;
+  left: 40%;
+  transform: rotate(5deg);
+}
+
+.photo:nth-child(12) {
+  bottom: 22%;
+  right: 5%;
+  transform: rotate(-10deg);
+}
+
+/*BOTTOM ROW*/
+.photo:nth-child(10) {
+  bottom: 2%;
+  left: 10%;
+  transform: rotate(8deg);
+}
+
+.photo:nth-child(11) {
+  bottom: 2%;
+  left: 40%;
+  transform: rotate(-6deg);
+}
+
+.photo:nth-child(9) {
+  bottom: 2%;
+  right: 10%;
+  transform: rotate(7deg);
+}
+
+/*envelope on top*/
+.container {
+  position: relative;
+  z-index: 10;
+}
+
+/* HEARTBEAT ANIMATION */
+@keyframes heartbeatGlow {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(173, 216, 255, 0.4);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 25px rgba(173, 216, 255, 0.6);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(173, 216, 255, 0.4);
+  }
+}
+
+/* APPLY WHEN OPEN */
+.envelope.open {
+  animation: heartbeatGlow 1.8s ease-in-out infinite;
+}
+
+/*CLICK BAITY*/
+.click-hint {
+  position: absolute;
+
+  /* center ON envelope */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  font-family: 'Dancing Script', cursive;
+  font-size: 20px;
+  color: var(--text-color);
+
+  opacity: 0.85;
+  z-index: 10;
+
+  pointer-events: none;
+
+  animation: pulseHint 1.8s ease-in-out infinite;
+}
+
+/* FLOATING ANIMATION */
+@keyframes pulseHint {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.75;
+  }
+}
+/* clcky go away  */
+.click-hint.hidden {
+  opacity: 0 !important;
+  animation: none !important;
+  transform: translate(-50%, -50%) scale(0.6);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
